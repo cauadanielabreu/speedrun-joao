@@ -35,6 +35,15 @@
   .red { background: #c0392b; }
   .blue { background: #2980b9; }
 
+  .reset {
+    background: #555;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -65,12 +74,16 @@
 <div class="controls">
   <button class="player red" onclick="setPlayer('red')">Sou Vermelho</button>
   <button class="player blue" onclick="setPlayer('blue')">Sou Azul</button>
+  <br><br>
+  <button class="reset" onclick="resetBingo()">🔁 Resetar Bingo</button>
 </div>
 
 <div class="grid" id="grid"></div>
 
 <script>
-  // 🔥 SEU FIREBASE (já pronto)
+  /* ===============================
+     CONFIGURAÇÃO FIREBASE (SUA)
+     =============================== */
   const firebaseConfig = {
     apiKey: "AIzaSyALmr1sNgGpuSa4IwbgZvi3iW6ZJHX1va0",
     authDomain: "speedrun-joao.firebaseapp.com",
@@ -84,12 +97,19 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
+  /* ===============================
+     VARIÁVEIS
+     =============================== */
   let currentPlayer = null;
+  const OWNER_IP = "186.219.147.222";
 
   function setPlayer(player) {
     currentPlayer = player;
   }
 
+  /* ===============================
+     ITENS DO BINGO
+     =============================== */
   const items = [
     "Matar um zumbi","Desbloquear um cosmético","Obter uma melhoria","Derrotar um chefe","Se explodir",
     "Ver um fantasma","Tocar na grama","Construir uma casa","Tocar um instrumento","Usar um computador no jogo",
@@ -103,6 +123,9 @@
 
   const grid = document.getElementById("grid");
 
+  /* ===============================
+     CRIAÇÃO DAS CÉLULAS
+     =============================== */
   items.forEach((text, index) => {
     const cell = document.createElement("div");
     cell.className = "cell";
@@ -130,6 +153,29 @@
 
     grid.appendChild(cell);
   });
+
+  /* ===============================
+     RESET (SÓ SEU IP)
+     =============================== */
+  async function resetBingo() {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const data = await res.json();
+
+      if (data.ip !== OWNER_IP) {
+        alert("❌ Você não tem permissão para resetar.");
+        return;
+      }
+
+      if (!confirm("Tem certeza que quer RESETAR o bingo?")) return;
+
+      await db.ref("cells").remove();
+      alert("✅ Bingo resetado!");
+
+    } catch (e) {
+      alert("Erro ao verificar IP.");
+    }
+  }
 </script>
 
 </body>
