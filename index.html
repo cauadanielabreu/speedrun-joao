@@ -82,7 +82,7 @@
 
 <script>
   /* ===============================
-     CONFIGURAÇÃO FIREBASE (SUA)
+     FIREBASE
      =============================== */
   const firebaseConfig = {
     apiKey: "AIzaSyALmr1sNgGpuSa4IwbgZvi3iW6ZJHX1va0",
@@ -97,18 +97,14 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
 
-  /* ===============================
-     VARIÁVEIS
-     =============================== */
   let currentPlayer = null;
-  const OWNER_IP = "186.219.147.222";
 
   function setPlayer(player) {
     currentPlayer = player;
   }
 
   /* ===============================
-     ITENS DO BINGO
+     ITENS
      =============================== */
   const items = [
     "Matar um zumbi","Desbloquear um cosmético","Obter uma melhoria","Derrotar um chefe","Se explodir",
@@ -123,9 +119,6 @@
 
   const grid = document.getElementById("grid");
 
-  /* ===============================
-     CRIAÇÃO DAS CÉLULAS
-     =============================== */
   items.forEach((text, index) => {
     const cell = document.createElement("div");
     cell.className = "cell";
@@ -155,26 +148,11 @@
   });
 
   /* ===============================
-     RESET (SÓ SEU IP)
+     RESET SIMPLES
      =============================== */
-  async function resetBingo() {
-    try {
-      const res = await fetch("https://api.ipify.org?format=json");
-      const data = await res.json();
-
-      if (data.ip !== OWNER_IP) {
-        alert("❌ Você não tem permissão para resetar.");
-        return;
-      }
-
-      if (!confirm("Tem certeza que quer RESETAR o bingo?")) return;
-
-      await db.ref("cells").remove();
-      alert("✅ Bingo resetado!");
-
-    } catch (e) {
-      alert("Erro ao verificar IP.");
-    }
+  function resetBingo() {
+    if (!confirm("Tem certeza que quer RESETAR o bingo?")) return;
+    db.ref("cells").remove();
   }
 </script>
 
