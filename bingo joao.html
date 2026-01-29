@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Speedrun Bingo</title>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+  body {
+    background: #0e0e0e;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+
+  h1 { margin-top: 20px; }
+
+  .controls {
+    margin: 15px;
+  }
+
+  button.player {
+    padding: 10px 18px;
+    margin: 5px;
+    font-size: 15px;
+    border-radius: 6px;
+    border: none;
+    color: white;
+    cursor: pointer;
+  }
+
+  .red { background: #c0392b; }
+  .blue { background: #2980b9; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    max-width: 750px;
+    margin: 20px auto;
+  }
+
+  .cell {
+    background: #111;
+    border: 1px solid #333;
+    padding: 14px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .taken {
+    cursor: not-allowed;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎮 Speedrun Bingo</h1>
+
+<div class="controls">
+  <button class="player red" onclick="setPlayer('red')">Sou Vermelho</button>
+  <button class="player blue" onclick="setPlayer('blue')">Sou Azul</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+  // 🔥 SEU FIREBASE (já pronto)
+  const firebaseConfig = {
+    apiKey: "AIzaSyALmr1sNgGpuSa4IwbgZvi3iW6ZJHX1va0",
+    authDomain: "speedrun-joao.firebaseapp.com",
+    databaseURL: "https://speedrun-joao-default-rtdb.firebaseio.com",
+    projectId: "speedrun-joao",
+    storageBucket: "speedrun-joao.firebasestorage.app",
+    messagingSenderId: "36052221823",
+    appId: "1:36052221823:web:fb777530fa4df01bf4e44a"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  let currentPlayer = null;
+
+  function setPlayer(player) {
+    currentPlayer = player;
+  }
+
+  const items = [
+    "Matar um zumbi","Desbloquear um cosmético","Obter uma melhoria","Derrotar um chefe","Se explodir",
+    "Ver um fantasma","Tocar na grama","Construir uma casa","Tocar um instrumento","Usar um computador no jogo",
+    "Fazer o termo do dia (sem ver a resposta)","Montar em um animal","Construir uma ponte",
+    "Ficar com exatamente um de vida","Acender uma fornalha",
+    "Dar uma volta em uma corrida","Cometer um crime","Encontrar uma área secreta",
+    "Obter 999 de algum item","Levar um tiro",
+    "Andar de barco","Se casar","Matar um dragão","Explodir uma bomba",
+    "Alcançar um ponto de salvamento no jogo (não vale salvar e sair)"
+  ];
+
+  const grid = document.getElementById("grid");
+
+  items.forEach((text, index) => {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.textContent = text;
+
+    const ref = db.ref("cells/" + index);
+
+    cell.onclick = () => {
+      if (!currentPlayer) return;
+
+      ref.transaction(value => {
+        if (value === null) return currentPlayer;
+        return;
+      });
+    };
+
+    ref.on("value", snap => {
+      const value = snap.val();
+      if (value) {
+        cell.classList.add("taken");
+        cell.style.background = value === "red" ? "#c0392b" : "#2980b9";
+        cell.onclick = null;
+      }
+    });
+
+    grid.appendChild(cell);
+  });
+</script>
+
+</body>
+</html>
